@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing</title>
+<meta name="description" content="Simple pricing: try free for 14 days, then pick a plan.">
+<style>
+  :root { --bg:#fff; --surface:#f6f7f9; --text:#14161a; --muted:#5b6270; --line:#e2e5ea; --accent:#2563eb; --accent-text:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1218; --surface:#171b23; --text:#e8eaee; --muted:#9aa3b2; --line:#262c38; --accent:#4c8dff; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:1040px; margin:0 auto; padding:48px 16px; }
+  h1 { font-size:32px; margin:0 0 8px; text-align:center; }
+  .lead { text-align:center; color:var(--muted); margin:0 0 24px; }
+  .toggle { display:flex; justify-content:center; gap:8px; margin-bottom:32px; }
+  .toggle button { font:inherit; padding:8px 16px; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:999px; cursor:pointer; }
+  .toggle button[aria-pressed="true"] { background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
+  .plans { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .plan { border:1px solid var(--line); border-radius:10px; padding:24px; background:var(--surface); display:flex; flex-direction:column; }
+  .plan.rec { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .plan h2 { font-size:20px; margin:0; }
+  .who { color:var(--muted); font-size:14px; margin:4px 0 16px; }
+  .price { font-size:32px; font-weight:700; }
+  .price small { font-size:14px; font-weight:400; color:var(--muted); }
+  .save { font-size:13px; color:var(--muted); min-height:20px; }
+  ul { padding-left:20px; margin:16px 0 24px; flex:1; }
+  .cta { display:block; text-align:center; padding:12px; border-radius:6px; background:var(--accent); color:var(--accent-text); text-decoration:none; font-weight:600; }
+  .cta:focus-visible, .toggle button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .faq { max-width:680px; margin:56px auto 0; }
+  .faq h2 { font-size:24px; }
+  details { border-top:1px solid var(--line); padding:12px 0; }
+  summary { cursor:pointer; font-weight:600; }
+  @media (max-width:640px) { .plans { grid-template-columns:1fr; } .plan.rec { order:-1; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Simple pricing</h1>
+  <p class="lead">Try everything free for 14 days. Cancel any time.</p>
+  <div class="toggle" role="group" aria-label="Billing period">
+    <button type="button" data-period="monthly" aria-pressed="true">Monthly</button>
+    <button type="button" data-period="yearly" aria-pressed="false">Yearly</button>
+  </div>
+  <section class="plans" id="plans"></section>
+  <section class="faq">
+    <h2>Questions</h2>
+    <details><summary>Can I cancel any time?</summary><p>Yes. You keep access until the end of the period you paid for.</p></details>
+    <details><summary>Do I need a card for the trial?</summary><p>Say clearly whether you do. Hidden card requirements cost more trust than they win sign-ups.</p></details>
+    <details><summary>What happens to my data if I stop paying?</summary><p>Explain how long you keep it and how people can export it.</p></details>
+    <details><summary>Do you offer refunds?</summary><p>State your policy in one sentence.</p></details>
+  </section>
+</main>
+<script>
+const PLANS = [
+  { name: 'Trial', who: 'For trying it on a real project', monthly: 0, yearly: 0, cta: 'Start 14-day free trial', features: ['All features', 'No limits on projects', 'Email support'] },
+  { name: 'Pro', who: 'For one person building regularly', monthly: 4.99, yearly: 49, cta: 'Choose Pro', rec: true, features: ['Everything in the trial', 'Priority updates', 'Phone companion app'] },
+  { name: 'Team', who: 'For small teams sharing projects', monthly: 12, yearly: 120, cta: 'Choose Team', features: ['Everything in Pro', 'Shared projects', 'Admin console', 'Per-seat billing'] },
+];
+let period = 'monthly';
+const fmt = (n) => (n === 0 ? 'Free' : '$' + (Number.isInteger(n) ? n : n.toFixed(2)));
+function render() {
+  document.getElementById('plans').innerHTML = PLANS.map((p) => {
+    const price = p[period];
+    const unit = price === 0 ? '<small>14 days</small>' : '<small>/ ' + (period === 'monthly' ? 'month' : 'year') + '</small>';
+    const saving = period === 'yearly' && p.monthly > 0 ? 'You save $' + (p.monthly * 12 - p.yearly).toFixed(2) + ' a year' : '';
+    return '<article class="plan' + (p.rec ? ' rec' : '') + '">' +
+      '<h2>' + p.name + (p.rec ? ' <small>(most people pick this)</small>' : '') + '</h2>' +
+      '<p class="who">' + p.who + '</p>' +
+      '<div class="price">' + fmt(price) + ' ' + unit + '</div>' +
+      '<div class="save">' + saving + '</div>' +
+      '<ul>' + p.features.map((f) => '<li>' + f + '</li>').join('') + '</ul>' +
+      '<a class="cta" href="#">' + p.cta + '</a></article>';
+  }).join('');
+}
+document.querySelectorAll('.toggle button').forEach((b) => b.addEventListener('click', () => {
+  period = b.dataset.period;
+  document.querySelectorAll('.toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
+render();
+</script>
+</body>
+</html>
